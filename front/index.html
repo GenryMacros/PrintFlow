@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlasticFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161923;
+    --surface2: #1e2430;
+    --surface3: #252c3a;
+    --border: #2a3245;
+    --accent: #4f9cf9;
+    --accent2: #7c3aed;
+    --text: #e8ecf4;
+    --text2: #8a95ab;
+    --text3: #5a6478;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --velvet: #8b5cf6;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a2340 0%, var(--bg) 70%);
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 360px;
+    box-shadow: var(--shadow), 0 0 60px rgba(79,156,249,0.06);
+    animation: fadeUp 0.5s ease;
+  }
+  .login-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .login-logo .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .login-logo .logo-text { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .login-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .login-card p { font-size: 13px; color: var(--text2); margin-bottom: 28px; }
+  .field-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 6px; letter-spacing: 0.4px; text-transform: uppercase; font-family: var(--mono); }
+  .field-row { margin-bottom: 18px; }
+  .phone-input-wrap { display: flex; align-items: center; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.2s; }
+  .phone-input-wrap:focus-within { border-color: var(--accent); }
+  .phone-prefix { padding: 0 12px; color: var(--text2); font-family: var(--mono); font-size: 14px; border-right: 1px solid var(--border); height: 44px; display: flex; align-items: center; }
+  .phone-input-wrap input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: var(--mono); font-size: 15px;
+    padding: 0 12px; height: 44px;
+  }
+  .phone-counter { padding: 0 10px; color: var(--text3); font-family: var(--mono); font-size: 12px; }
+  .btn-primary {
+    width: 100%; height: 44px; background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius); font-family: var(--font);
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.2px;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .error-msg { color: var(--red); font-size: 13px; margin-top: 10px; text-align: center; font-family: var(--mono); }
+
+  /* ── MAIN LAYOUT ── */
+  #app-screen { display: none; min-height: 100vh; flex-direction: column; }
+  .topbar {
+    height: 56px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 20px; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+  .topbar-logo .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .topbar-spacer { flex: 1; }
+  .topbar-user { display: flex; align-items: center; gap: 8px; }
+  .user-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px 4px 8px; display: flex; align-items: center; gap: 7px; font-size: 13px; }
+  .user-avatar { width: 22px; height: 22px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .admin-tag { background: var(--accent2); color: #fff; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; font-family: var(--mono); }
+  .btn-logout { background: transparent; border: 1px solid var(--border); color: var(--text2); padding: 5px 12px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; font-family: var(--font); transition: all 0.2s; }
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  .main-content { flex: 1; padding: 24px 20px; max-width: 1400px; margin: 0 auto; width: 100%; }
+  .page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 20px; }
+
+  /* ── ACTION BAR ── */
+  .action-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .btn-action {
+    display: flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border-radius: var(--radius-sm); font-family: var(--font); font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 0.2px;
+  }
+  .btn-create { background: var(--accent); color: #fff; }
+  .btn-create:hover { background: #3d8de8; }
+  .btn-export { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-export:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-stash { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-stash:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── JOBS TABLE ── */
+  .jobs-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .jobs-table { width: 100%; border-collapse: collapse; }
+  .jobs-table th { padding: 10px 14px; text-align: left; font-size: 11px; color: var(--text3); font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .jobs-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  .jobs-table tr:last-child td { border-bottom: none; }
+  .jobs-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .id-cell { font-family: var(--mono); color: var(--text3); font-size: 12px; }
+  .file-cell { font-family: var(--mono); font-size: 12px; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .project-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .color-dot { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .status-cell { display: flex; align-items: center; gap: 6px; }
+  .status-label { font-size: 12px; }
+  .desc-cell { max-width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; position: relative; }
+  .desc-cell:hover::after { content: attr(data-full); position: absolute; left: 0; top: 100%; background: var(--surface3); border: 1px solid var(--border); padding: 6px 10px; border-radius: var(--radius-sm); z-index: 50; white-space: normal; min-width: 180px; max-width: 280px; font-size: 12px; box-shadow: var(--shadow); }
+  .actions-cell { display: flex; align-items: center; gap: 6px; }
+  .btn-icon { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text2); transition: all 0.15s; font-size: 13px; }
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-icon.delete:hover { border-color: var(--red); color: var(--red); }
+  .pagination { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text2); }
+  .pagination-spacer { flex: 1; }
+  .page-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: transparent; cursor: pointer; color: var(--text2); font-size: 13px; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+  .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text3); }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    z-index: 200; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+    animation: fadeUp 0.3s ease; box-shadow: var(--shadow);
+  }
+  .modal.wide { max-width: 720px; }
+  .modal-header { display: flex; align-items: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+  .modal-header h3 { font-size: 16px; font-weight: 700; flex: 1; }
+  .btn-back { background: transparent; border: 1px solid var(--border); color: var(--text2); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .btn-back:hover { border-color: var(--text); color: var(--text); }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ── INPUT FIELDS ── */
+  .input-field {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+    font-size: 14px; padding: 9px 12px; outline: none; transition: border-color 0.2s;
+  }
+  .input-field:focus { border-color: var(--accent); }
+  .input-field::placeholder { color: var(--text3); }
+  select.input-field { cursor: pointer; }
+  select.input-field option { background: var(--surface2); }
+  .field-row-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ── DRAG DROP ZONE ── */
+  .drop-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s;
+    background: var(--surface2); margin-bottom: 18px;
+  }
+  .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(79,156,249,0.05); }
+  .drop-zone.has-file { border-color: var(--green); background: rgba(34,197,94,0.05); border-style: solid; }
+  .drop-zone .drop-icon { font-size: 32px; margin-bottom: 8px; }
+  .drop-zone .drop-text { font-size: 14px; color: var(--text2); }
+  .drop-zone .drop-hint { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: var(--mono); }
+  .drop-zone .file-name { font-size: 14px; font-weight: 600; color: var(--green); font-family: var(--mono); margin-top: 4px; }
+
+  /* ── RANGE SLIDER ── */
+  .slider-wrap { display: flex; align-items: center; gap: 12px; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; appearance: none;
+    height: 4px; background: var(--border); border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    background: var(--accent); border-radius: 50%; cursor: pointer; border: 2px solid var(--bg);
+  }
+  .slider-value { font-family: var(--mono); font-size: 13px; color: var(--accent); min-width: 32px; text-align: right; }
+
+  /* ── COLOR PICKER ── */
+  .color-grid { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .color-option { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.15s; }
+  .color-option:hover { transform: scale(1.15); }
+  .color-option.selected { border-color: var(--text); transform: scale(1.15); }
+
+  /* ── EXPORT MODAL ── */
+  .date-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  input[type=date].input-field { color-scheme: dark; }
+
+  /* ── STASH TABLE ── */
+  .kg-ring-wrap { display: flex; align-items: center; justify-content: center; }
+  .kg-ring { position: relative; width: 44px; height: 44px; }
+  .kg-ring svg { transform: rotate(-90deg); }
+  .kg-ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-family: var(--mono); font-weight: 500; }
+
+  /* ── EDIT JOB MODAL (Admin) ── */
+  .status-select-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status-option { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+  .status-option:hover { border-color: var(--text2); }
+  .status-option.active { border-color: transparent; }
+
+  /* ── LOADING / SPINNER ── */
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+  .loading-row td { text-align: center; padding: 40px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .main-content { padding: 16px 12px; }
+    .jobs-table th:nth-child(n+6), .jobs-table td:nth-child(n+6) { display: none; }
+    .jobs-table th:nth-child(3), .jobs-table td:nth-child(3) { display: none; }
+    .topbar { padding: 0 12px; }
+    .modal { max-width: 100%; margin: 0; border-radius: 14px 14px 0 0; align-self: flex-end; }
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .field-row-inline { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .jobs-table th:nth-child(n+4), .jobs-table td:nth-child(n+4) { display: none; }
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    background: var(--surface3); border: 1px solid var(--border);
+    padding: 12px 18px; border-radius: var(--radius); font-size: 13px;
+    box-shadow: var(--shadow); transform: translateY(80px); opacity: 0;
+    transition: all 0.3s; pointer-events: none;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { border-color: var(--green); color: var(--green); }
+  #toast.error { border-color: var(--red); color: var(--red); }
+
+  .section-divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .text-muted { color: var(--text2); font-size: 13px; }
+  .badge-admin { display: inline-flex; align-items: center; gap: 4px; background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3); color: var(--velvet); font-size: 11px; font-family: var(--mono); padding: 2px 7px; border-radius: 4px; }
+
+  /* full color ring for plastic add modal */
+  .color-picker-modal { position: relative; }
+  .color-swatch-btn { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--border); cursor: pointer; position: relative; background: #000; }
+  .color-picker-popup { position: absolute; top: 48px; left: 0; z-index: 10; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); display: none; }
+  .color-picker-popup.open { display: block; }
+
+  .issuer-cell { font-size: 12px; color: var(--text2); }
+  .est-cell { font-family: var(--mono); font-size: 12px; }
+
+  /* plastic edit highlight */
+  .btn-icon.edit:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  /* ── PLASTIC SELECT (create job) ── */
+  .plastic-select-wrap { position: relative; }
+  .plastic-select-btn {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+    font-size: 14px; padding: 9px 36px 9px 12px; outline: none;
+    cursor: pointer; display: flex; align-items: center; gap: 9px;
+    transition: border-color 0.2s; user-select: none; min-height: 40px;
+    position: relative;
+  }
+  .plastic-select-btn:hover, .plastic-select-btn.open { border-color: var(--accent); }
+  .plastic-select-btn::after {
+    content: '▾'; position: absolute; right: 12px; color: var(--text3); font-size: 12px;
+  }
+  .plastic-select-btn .ps-dot {
+    width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .plastic-select-dropdown {
+    display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); z-index: 50; box-shadow: var(--shadow);
+    max-height: 220px; overflow-y: auto;
+  }
+  .plastic-select-dropdown.open { display: block; }
+  .plastic-option {
+    display: flex; align-items: center; gap: 9px; padding: 9px 12px;
+    cursor: pointer; font-size: 14px; transition: background 0.12s;
+  }
+  .plastic-option:hover { background: var(--surface3); }
+  .plastic-option.selected { background: rgba(79,156,249,0.1); color: var(--accent); }
+  .plastic-option .ps-dot {
+    width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  /* ── COLOR WHEEL INPUT ── */
+  #plastic-colorwheel {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 50% !important;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #plastic-colorwheel::-webkit-color-swatch-wrapper { padding: 0; border-radius: 50%; }
+  #plastic-colorwheel::-webkit-color-swatch { border: none; border-radius: 50%; }
+  #plastic-colorwheel::-moz-color-swatch { border: none; border-radius: 50%; }
+
+  /* ── SSE STATUS BADGE ── */
+  #sse-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--text3); font-family: var(--mono);
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    transition: all 0.4s;
+  }
+  #sse-status.connected { border-color: rgba(34,197,94,0.4); color: var(--green); }
+  #sse-status.error     { border-color: rgba(239,68,68,0.4);  color: var(--red); }
+  #sse-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text3); transition: background 0.4s;
+    flex-shrink: 0;
+  }
+  #sse-status.connected #sse-dot { background: var(--green); animation: pulse-dot 2s infinite; }
+  #sse-status.error     #sse-dot { background: var(--red); }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; } 50% { opacity: 0.35; }
+  }
+
+  /* ── NOTIFICATION BANNER ── */
+  #notif-banner {
+    position: fixed; top: 64px; right: 20px; z-index: 9998;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    min-width: 280px; max-width: 340px;
+    box-shadow: var(--shadow), 0 0 24px rgba(0,0,0,0.5);
+    display: flex; align-items: flex-start; gap: 12px;
+    transform: translateX(120%); opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+    pointer-events: none;
+  }
+  #notif-banner.show { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .notif-icon { font-size: 22px; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+  .notif-body { flex: 1; }
+  .notif-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .notif-sub   { font-size: 12px; color: var(--text2); font-family: var(--mono); }
+  .notif-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; line-height: 1; padding: 0; flex-shrink: 0; transition: color 0.15s; }
+  .notif-close:hover { color: var(--text); }
+  .notif-progress {
+    position: absolute; bottom: 0; left: 0; height: 3px;
+    background: var(--accent); border-radius: 0 0 var(--radius) var(--radius);
+    width: 100%; transform-origin: left;
+    animation: notif-shrink 5s linear forwards;
+  }
+  @keyframes notif-shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">🖨️</div>
+      <div class="logo-text">PlasticFlow</div>
+    </div>
+    <h2>Вхід до системи</h2>
+    <p>Введіть номер телефону для продовження</p>
+    <div class="field-row">
+      <div class="field-label">Номер телефону</div>
+      <div class="phone-input-wrap">
+        <span class="phone-prefix">UA</span>
+        <input type="text" id="login-phone" placeholder="0123456789" maxlength="10" inputmode="numeric" autocomplete="off">
+        <span class="phone-counter" id="phone-counter">0/10</span>
+      </div>
+    </div>
+    <button class="btn-primary" id="login-btn" disabled>Увійти</button>
+    <div class="error-msg" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ APP ══ -->
+<div id="app-screen" style="display:none;flex-direction:column;">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-icon">🖨️</div>
+      PlasticFlow
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="user-badge">
+        <div class="user-avatar" id="user-avatar">U</div>
+        <span id="user-name-display">Користувач</span>
+        <span class="admin-tag" id="admin-tag" style="display:none">ADMIN</span>
+      </div>
+      <div id="sse-status" title="З'єднання реального часу">
+        <span id="sse-dot"></span>
+        <span id="sse-label">SSE</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">Вийти</button>
+    </div>
+  </div>
+
+  <!-- ══ NOTIFICATION BANNER ══ -->
+  <div id="notif-banner">
+    <div class="notif-icon" id="notif-icon">🔔</div>
+    <div class="notif-body">
+      <div class="notif-title" id="notif-title"></div>
+      <div class="notif-sub"   id="notif-sub"></div>
+    </div>
+    <button class="notif-close" onclick="hideNotif()">✕</button>
+    <div class="notif-progress" id="notif-progress"></div>
+  </div>
+
+  <div class="main-content">
+    <div class="page-title" id="page-title">Мої завдання</div>
+    <div class="action-bar">
+      <button class="btn-action btn-create" onclick="openCreateModal()">＋ Створити</button>
+      <button class="btn-action btn-export" id="export-btn" style="display:none" onclick="openExportModal()">⬇ Експорт</button>
+      <button class="btn-action btn-stash" id="stash-btn" style="display:none" onclick="openStashModal()">📦 Склад</button>
+      <select class="input-field" id="status-filter" onchange="onStatusFilterChange()" style="width:auto;min-width:140px;height:34px;padding:5px 10px;font-size:13px;">
+        <option value="">Всі статуси</option>
+        <option value="awaiting">Очікує</option>
+        <option value="in process">Друкуєтся</option>
+        <option value="done">Готово</option>
+        <option value="canceled">Відмінено</option>
+      </select>
+    </div>
+
+    <div class="jobs-table-wrap">
+      <div style="overflow-x:auto;">
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Файл</th>
+              <th>Проєкт</th>
+              <th id="th-issuer" style="display:none">Замовник</th>
+              <th>Дедлайн</th>
+              <th>Колір</th>
+              <th>Пластик</th>
+              <th>Опис</th>
+              <th>Потрібно</th>
+              <th>Готово</th>
+              <th>Використано пластику</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="jobs-tbody">
+            <tr class="loading-row"><td colspan="13"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="pagination-info" class="text-muted"></span>
+        <div class="pagination-spacer"></div>
+        <button class="page-btn" id="prev-btn" onclick="changePage(-1)" disabled>‹</button>
+        <div id="page-btns"></div>
+        <button class="page-btn" id="next-btn" onclick="changePage(1)" disabled>›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ CREATE JOB MODAL ══ -->
+<div class="modal-overlay" id="create-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="btn-back" onclick="closeModal('create-modal')">←</button>
+      <h3>Нове завдання друку</h3>
+    </div>
+    <div class="modal-body">
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+        ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+        <div class="drop-icon">📁</div>
+        <div class="drop-text">Перетягніть файл або натисніть для вибору</div>
+        <div class="drop-hint">.3mf .step .stp .obj .amf .stl</div>
+        <div class="file-name" id="drop-file-name"></div>
+      </div>
+      <input type="file" id="file-input" accept=".3mf,.step,.stp,.obj,.amf,.stl" style="display:none" onchange="handleFileSelect(event)">
+      <div id="create-fields" style="display:none">
+        <div class="field-row">
+          <div class="field-label">Щільність (%)</div>
+          <div class="slider-wrap">
+            <input type="range" id="density-slider" min="15" max="95" step="10" value="15" oninput="updateDensity(this.value)">
+            <span class="slider-value" id="density-val">15</span>
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field-label">Пластик</div>
+          <div class="plastic-select-wrap" style="margin-top:6px;">
+            <div class="plastic-select-btn" id="plastic-select-btn" onclick="togglePlasticDropdown()">
+              <span class="ps-dot" id="plastic-btn-dot" style="background:#555;"></span>
+              <span id="plastic-btn-label">Оберіть пластик…</span>
+            </div>
+            <div class="plastic-select-dropdown" id="plastic-select-dropdown"></div>
+          </div>
+          <input type="hidden" id="create-color">
+          <input type="hidden" id="create-plastic-type">
+        </div>
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field-label">Проєкт</div>
+          <select class="input-field" id="create-project"></select>
+        </div>
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field-label">Кількість потрібно (шт)</div>
+          <input type="number" class="input-field" id="create-required-amount" min="0" step="1" placeholder="1" style="margin-top:6px;" required value="1">
+        </div>
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field-label">Опис (необов'язково, до 100 символів)</div>
+          <textarea class="input-field" id="create-desc" maxlength="100" rows="3" style="resize:vertical;"></textarea>
+        </div>
+      </div>
+      <div class="error-msg" id="create-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-action btn-create" id="add-btn" disabled onclick="submitCreateJob()">Додати</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ EDIT JOB MODAL ══ -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="btn-back" onclick="closeModal('edit-modal')">←</button>
+      <h3 id="edit-modal-title">Редагування завдання</h3>
+    </div>
+    <div class="modal-body">
+      <div id="edit-user-fields">
+        <div class="field-row">
+          <div class="field-label">Проєкт</div>
+          <select class="input-field" id="edit-project"></select>
+        </div>
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field-label">Опис</div>
+          <textarea class="input-field" id="edit-desc" maxlength="100" rows="3" style="resize:vertical;"></textarea>
+        </div>
+      </div>
+      <div id="edit-admin-fields" style="display:none">
+        <div class="section-divider"></div>
+        <div class="field-label" style="margin-bottom:10px;">Статус</div>
+        <div class="status-select-row" id="status-options"></div>
+        <div style="margin-top:14px;">
+          <div class="field-label">Дедлайн</div>
+          <input type="date" class="input-field" id="edit-deadline" style="margin-top:6px;">
+        </div>
+        <div class="field-row-inline" style="margin-top:14px;">
+          <div>
+            <div class="field-label">Потрібно (шт)</div>
+            <input type="number" class="input-field" id="edit-required-amount" min="0" step="1" style="margin-top:6px;" placeholder="0">
+          </div>
+          <div>
+            <div class="field-label">Готово (шт)</div>
+            <input type="number" class="input-field" id="edit-ready-amount" min="0" step="1" style="margin-top:6px;" placeholder="0">
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field-label">Використано пластику (г)</div>
+          <input type="number" class="input-field" id="edit-plastic-used" min="0" step="0.1" style="margin-top:6px;" placeholder="0">
+        </div>
+      </div>
+      <div class="error-msg" id="edit-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-action btn-create" onclick="submitEditJob()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ EXPORT MODAL ══ -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <button class="btn-back" onclick="closeModal('export-modal')">←</button>
+      <h3>Експорт завдань</h3>
+    </div>
+    <div class="modal-body">
+      <div class="date-inputs">
+        <div>
+          <div class="field-label">Дата початку</div>
+          <input type="date" class="input-field" id="export-start">
+        </div>
+        <div>
+          <div class="field-label">Дата кінця</div>
+          <input type="date" class="input-field" id="export-end">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-action btn-export" onclick="doExport()">⬇ Експортувати CSV</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ STASH MODAL ══ -->
+<div class="modal-overlay" id="stash-modal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <button class="btn-back" onclick="closeModal('stash-modal')">←</button>
+      <h3>Склад пластику</h3>
+      <button class="btn-action btn-create" style="margin-left:auto;" onclick="openAddPlasticModal()">＋ Пластик</button>
+    </div>
+    <div class="modal-body" style="padding-top:10px;">
+      <div style="overflow-x:auto;">
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Колір</th>
+              <th>Виробник</th>
+              <th>Тип</th>
+              <th>Залишок (кг)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="stash-tbody">
+            <tr class="loading-row"><td colspan="6"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ADD PLASTIC MODAL ══ -->
+<div class="modal-overlay" id="add-plastic-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <button class="btn-back" onclick="closeModal('add-plastic-modal')">←</button>
+      <h3 id="add-plastic-title">Додати пластик</h3>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field-label">Виробник</div>
+        <select class="input-field" id="plastic-vendor"></select>
+      </div>
+      <div class="field-row" style="margin-top:14px;">
+        <div class="field-label">Тип пластику</div>
+        <select class="input-field" id="plastic-type"></select>
+      </div>
+      <div class="field-row-inline" style="margin-top:14px;">
+        <div>
+          <div class="field-label">Колір пластику</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-top:8px;">
+            <input type="color" id="plastic-colorwheel" value="#000000"
+              oninput="onColorWheelChange(this.value)"
+              style="width:64px;height:64px;border:none;background:none;cursor:pointer;padding:0;border-radius:50%;">
+            <div>
+              <div id="plastic-color-preview" style="width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:#000;margin-bottom:6px;"></div>
+              <div id="plastic-hex-label" style="font-size:11px;color:var(--text2);font-family:var(--mono);">#000000</div>
+            </div>
+          </div>
+          <!-- hidden RGB fields kept for submitPlastic() compatibility -->
+          <input type="hidden" id="plastic-r" value="0">
+          <input type="hidden" id="plastic-g" value="0">
+          <input type="hidden" id="plastic-b" value="0">
+        </div>
+        <div>
+          <div class="field-label">Кількість (кг)</div>
+          <input type="number" class="input-field" id="plastic-kg" value="1.0" min="0" step="0.1" style="margin-top:6px;">
+        </div>
+      </div>
+      <div class="error-msg" id="plastic-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-action btn-create" onclick="submitPlastic()">Додати</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = "__API_URL__";
+const PER_PAGE = 15;
+
+// ── State ──────────────────────────────────────────────────────────────────
+let state = {
+  token: '', phone: '', username: '', isAdmin: false,
+  jobs: [], currentPage: 1, totalJobs: 0, totalPages: 1,
+  statusFilter: '',
+  plastics: [], vendors: [], plasticTypes: [], projects: [],
+  colors: [],
+  editingJob: null,
+  editingPlastic: null,
+  selectedColor: null, // [r,g,b]
+  projectColors: {}
+};
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function getCookie(name) {
+  const m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+  return m ? decodeURIComponent(m[1]) : null;
+}
+function setCookie(name, val, days=365) {
+  const exp = new Date(Date.now() + days*864e5).toUTCString();
+  document.cookie = `${name}=${encodeURIComponent(val)};expires=${exp};path=/;SameSite=Lax`;
+}
+function delCookie(name) { document.cookie = `${name}=;expires=Thu,01 Jan 1970 00:00:00 GMT;path=/`; }
+
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = '', 3000);
+}
+
+function showLoading(tbodyId, cols) {
+  document.getElementById(tbodyId).innerHTML = `<tr class="loading-row"><td colspan="${cols}"><div class="spinner"></div></td></tr>`;
+}
+
+async function api(method, path, body=null, isFormData=false) {
+  const opts = { method, headers: { 'Authorization': state.token } };
+  if (body && !isFormData) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  else if (body && isFormData) { opts.body = body; }
+  const res = await fetch(API + path, opts);
+  if (res.status === 401) { tryRefreshToken(); throw new Error('401'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || 'Помилка сервера');
+  return data;
+}
+
+async function tryRefreshToken() {
+  try {
+    const res = await fetch(API + '/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({phone: state.phone}) });
+    const d = await res.json();
+    if (d.token) { state.token = d.token; setCookie('token', d.token); }
+  } catch(e) {}
+}
+
+// Project color palette
+const PROJECT_PALETTE = ['#4f9cf9','#f59e0b','#22c55e','#ef4444','#8b5cf6','#06b6d4','#f43f5e','#10b981','#f97316','#a855f7'];
+function getProjectColor(name) {
+  if (!state.projectColors[name]) {
+    const idx = Object.keys(state.projectColors).length % PROJECT_PALETTE.length;
+    state.projectColors[name] = PROJECT_PALETTE[idx];
+  }
+  return state.projectColors[name];
+}
+
+// ── Status helpers ──────────────────────────────────────────────────────────
+const STATUS_MAP = {
+  'done': { label: 'Готово', color: 'var(--green)' },
+  'готово': { label: 'Готово', color: 'var(--green)' },
+  'in process': { label: 'Друкуєтся', color: 'var(--yellow)' },
+  'друкуєтся': { label: 'Друкуєтся', color: 'var(--yellow)' },
+  'awaiting': { label: 'Очікує', color: 'var(--velvet)' },
+  'очікує': { label: 'Очікує', color: 'var(--velvet)' },
+  'canceled': { label: 'Відмінено', color: 'var(--red)' },
+  'відмінено': { label: 'Відмінено', color: 'var(--red)' },
+};
+function getStatus(raw='') {
+  const key = (raw||'').toLowerCase();
+  return STATUS_MAP[key] || { label: raw, color: 'var(--text3)' };
+}
+
+function rgbToCss(arr) {
+  if (!arr || arr.length < 3) return '#888';
+  return `rgb(${arr[0]},${arr[1]},${arr[2]})`;
+}
+
+function tsToDate(ts) {
+  if (!ts) return '?';
+  const d = new Date(ts * 1000);
+  return d.toLocaleDateString('uk-UA');
+}
+
+// ── LOGIN ──────────────────────────────────────────────────────────────────
+document.getElementById('login-phone').addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g,'').slice(0,10);
+  document.getElementById('phone-counter').textContent = this.value.length + '/10';
+  document.getElementById('login-btn').disabled = this.value.length === 0;
+});
+
+document.getElementById('login-phone').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('login-btn').click();
+});
+
+document.getElementById('login-btn').addEventListener('click', async () => {
+  const phone = document.getElementById('login-phone').value;
+  if (!phone) return;
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = '...';
+  document.getElementById('login-error').textContent = '';
+  try {
+    const data = await fetch(API + '/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({phone})
+    }).then(r => r.json());
+    if (data.token) {
+      state.token = data.token; state.phone = data.phone || phone;
+      state.username = data.name || phone; state.isAdmin = !!data.is_admin;
+      setCookie('token', data.token); setCookie('phone', state.phone);
+      setCookie('username', state.username); setCookie('isAdmin', state.isAdmin ? '1' : '0');
+      initApp();
+    } else {
+      document.getElementById('login-error').textContent = data.detail || 'Невірний номер або доступ заборонено';
+    }
+  } catch(e) {
+    document.getElementById('login-error').textContent = 'Не вдалося підключитися до сервера';
+  }
+  btn.disabled = false; btn.textContent = 'Увійти';
+});
+
+function logout() {
+  stopSSE();
+  hideNotif();
+  ['token','phone','username','isAdmin'].forEach(delCookie);
+  state = { token:'',phone:'',username:'',isAdmin:false,jobs:[],currentPage:1,totalJobs:0,totalPages:1,statusFilter:'',plastics:[],vendors:[],plasticTypes:[],projects:[],colors:[],editingJob:null,editingPlastic:null,selectedColor:null,projectColors:{} };
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-phone').value='';
+  document.getElementById('phone-counter').textContent='0/10';
+  document.getElementById('login-btn').disabled=true;
+}
+
+// ── INIT APP ───────────────────────────────────────────────────────────────
+async function initApp() {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-screen').style.display='flex';
+  document.getElementById('user-name-display').textContent = state.username;
+  document.getElementById('user-avatar').textContent = (state.username||'U')[0].toUpperCase();
+  if (state.isAdmin) {
+    document.getElementById('admin-tag').style.display='inline';
+    document.getElementById('export-btn').style.display='';
+    document.getElementById('stash-btn').style.display='';
+    document.getElementById('page-title').textContent = 'Всі завдання';
+    document.getElementById('th-issuer').style.display='';
+  } else {
+    document.getElementById('admin-tag').style.display='none';
+    document.getElementById('export-btn').style.display='none';
+    document.getElementById('stash-btn').style.display='none';
+    document.getElementById('page-title').textContent = 'Мої завдання';
+    document.getElementById('th-issuer').style.display='none';
+  }
+  await loadJobs();
+  requestBrowserNotifPermission();
+  startSSE();
+}
+
+// ── JOBS ───────────────────────────────────────────────────────────────────
+function onStatusFilterChange() {
+  state.statusFilter = document.getElementById('status-filter').value;
+  const dt ={"awaiting":'очікує',
+                   'in process':'друкуєтся',
+                   "done":'готово',
+                   "canceled":'відмінено'};
+  state.statusFilter = dt[state.statusFilter]
+  state.currentPage = 1;
+  loadJobs();
+}
+
+async function loadJobs() {
+  showLoading('jobs-tbody', 13);
+  try {
+    const now = Math.floor(Date.now()/1000);
+    const start = now - 365*24*3600*5; // 5 years back
+    const pageSize = Math.min(PER_PAGE, 30);
+    let url = `/printing_job?start=${start}&end=${now}&page=${state.currentPage}&page_size=${pageSize}`;
+    if (state.statusFilter) url += `&status_filter=${encodeURIComponent(state.statusFilter)}`;
+    const data = await api('GET', url);
+    state.jobs = data.data || [];
+    state.totalJobs = data.total ?? state.jobs.length;
+    state.totalPages = data.total_pages ?? (Math.ceil(state.totalJobs / pageSize) || 1);
+    renderJobs();
+  } catch(e) {
+    document.getElementById('jobs-tbody').innerHTML = `<tr><td colspan="13" class="empty-state"><div class="icon">⚠️</div><p>${e.message}</p></td></tr>`;
+  }
+}
+
+function renderJobs() {
+  const tbody = document.getElementById('jobs-tbody');
+  if (!state.jobs.length) {
+    tbody.innerHTML = `<tr><td colspan="13"><div class="empty-state"><div class="icon">📋</div><p>Завдань ще немає</p></div></td></tr>`;
+    renderPagination();
+    return;
+  }
+  tbody.innerHTML = state.jobs.map(j => {
+    const s = getStatus(j.status_name);
+    const color = j.plastic ? rgbToCss(j.plastic.color) : '#888';
+    const projColor = getProjectColor(j.project_name || '—');
+    const desc = j.description || '';
+    const est = j.estimated_end_date ? tsToDate(j.estimated_end_date) : '?';
+    const editBtn = `<button class="btn-icon edit" title="Редагувати" onclick="openEditModal(${j.id})">✏️</button>`;
+    const delBtn = `<button class="btn-icon delete" title="Видалити" onclick="deleteJob(${j.id})">🗑</button>`;
+    const issuerTd = state.isAdmin ? `<td class="issuer-cell">${j.issuer_phone||'—'}</td>` : '';
+    const reqAmt = j.required_amount ?? '—';
+    const readyAmt = j.ready_amount ?? '—';
+    const plasticUsed = (j.used_plastic != null) ? Math.trunc(j.used_plastic) + 'g' : '—';
+    return `<tr>
+      <td class="id-cell">#${j.id}</td>
+      <td class="file-cell" title="${j.model_file_name||''}">${j.model_file_name||'—'}</td>
+      <td><span class="project-badge" style="background:${projColor}22;color:${projColor};">${j.project_name||'—'}</span></td>
+      ${issuerTd}
+      <td class="est-cell">${est}</td>
+      <td><span class="color-dot" style="background:${color};"></span></td>
+      <td style="font-size:12px;font-family:var(--mono);">${j.plastic?.type||'—'}</td>
+      <td class="desc-cell" data-full="${desc}">${desc.slice(0,10)}${desc.length>10?'…':''}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:center;">${reqAmt}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:center;">${readyAmt}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:center;">${plasticUsed}</td>
+      <td><div class="status-cell"><span class="status-dot" style="background:${s.color};"></span><span class="status-label">${s.label}</span></div></td>
+      <td class="actions-cell">${editBtn}${delBtn}</td>
+    </tr>`;
+  }).join('');
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = state.totalJobs;
+  const pages = state.totalPages;
+  const cur = state.currentPage;
+  const pageSize = Math.min(PER_PAGE, 30);
+  const startItem = total ? (cur-1)*pageSize + 1 : 0;
+  const endItem = Math.min(cur*pageSize, total);
+  document.getElementById('pagination-info').textContent = total ? `${startItem}–${endItem} з ${total}` : '';
+  document.getElementById('prev-btn').disabled = cur <= 1;
+  document.getElementById('next-btn').disabled = cur >= pages;
+  const btns = document.getElementById('page-btns');
+  if (pages <= 7) {
+    btns.innerHTML = Array.from({length:pages},(_,i)=>`<button class="page-btn ${i+1===cur?'active':''}" onclick="goPage(${i+1})">${i+1}</button>`).join('');
+  } else {
+    let html = `<button class="page-btn ${cur===1?'active':''}" onclick="goPage(1)">1</button>`;
+    if (cur > 3) html += `<span style="padding:0 4px;color:var(--text3)">…</span>`;
+    for (let i = Math.max(2,cur-1); i <= Math.min(pages-1,cur+1); i++) html += `<button class="page-btn ${i===cur?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    if (cur < pages-2) html += `<span style="padding:0 4px;color:var(--text3)">…</span>`;
+    html += `<button class="page-btn ${cur===pages?'active':''}" onclick="goPage(${pages})">${pages}</button>`;
+    btns.innerHTML = html;
+  }
+}
+
+function changePage(delta) { goPage(state.currentPage + delta); }
+function goPage(p) {
+  if (p < 1 || p > state.totalPages) return;
+  state.currentPage = p;
+  loadJobs();
+}
+
+// ── DELETE JOB ─────────────────────────────────────────────────────────────
+async function deleteJob(id) {
+  if (!confirm('Видалити завдання #' + id + '?')) return;
+  try {
+    await api('DELETE', '/printing_job', {id});
+    state.jobs = state.jobs.filter(j => j.id !== id);
+    renderJobs();
+    toast('Завдання видалено');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ── CREATE JOB MODAL ───────────────────────────────────────────────────────
+let selectedFile = null;
+
+async function openCreateModal() {
+  selectedFile = null;
+  document.getElementById('drop-file-name').textContent = '';
+  document.getElementById('drop-zone').className = 'drop-zone';
+  document.getElementById('create-fields').style.display = 'none';
+  document.getElementById('add-btn').disabled = true;
+  document.getElementById('create-error').textContent = '';
+  document.getElementById('create-required-amount').value = '1';
+  openModal('create-modal');
+  // load data in parallel
+  await Promise.all([loadCreateColors(), loadCreateProjects()]);
+}
+
+async function loadCreateColors() {
+  try {
+    const data = await api('GET', '/plastic');
+    const plastics = data.data || [];
+    const dropdown = document.getElementById('plastic-select-dropdown');
+    dropdown.innerHTML = '';
+    state._plasticOptions = plastics;
+    plastics.forEach((p, idx) => {
+      const css = rgbToCss(p.color);
+      const opt = document.createElement('div');
+      opt.className = 'plastic-option';
+      opt.dataset.index = idx;
+      opt.innerHTML = `<span class="ps-dot" style="background:${css};"></span><span>${p.type}</span>`;
+      opt.onclick = () => selectPlastic(idx);
+      dropdown.appendChild(opt);
+    });
+    // pre-select first
+    if (plastics.length) selectPlastic(0);
+  } catch(e) {}
+}
+
+function selectPlastic(idx) {
+  const plastics = state._plasticOptions || [];
+  const p = plastics[idx];
+  if (!p) return;
+  const css = rgbToCss(p.color);
+  // update button
+  document.getElementById('plastic-btn-dot').style.background = css;
+  document.getElementById('plastic-btn-label').textContent = p.type;
+  // update hidden fields
+  document.getElementById('create-color').value = JSON.stringify(p.color);
+  document.getElementById('create-plastic-type').value = p.type;
+  // highlight selected option
+  document.querySelectorAll('#plastic-select-dropdown .plastic-option').forEach((el, i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  // close dropdown
+  closePlasticDropdown();
+}
+
+function togglePlasticDropdown() {
+  const btn = document.getElementById('plastic-select-btn');
+  const dd = document.getElementById('plastic-select-dropdown');
+  const isOpen = dd.classList.contains('open');
+  if (isOpen) { closePlasticDropdown(); } else { dd.classList.add('open'); btn.classList.add('open'); }
+}
+
+function closePlasticDropdown() {
+  document.getElementById('plastic-select-dropdown').classList.remove('open');
+  document.getElementById('plastic-select-btn').classList.remove('open');
+}
+
+// Close plastic dropdown when clicking outside
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.plastic-select-wrap');
+  if (wrap && !wrap.contains(e.target)) closePlasticDropdown();
+});
+
+async function loadCreateProjects() {
+  try {
+    const data = await api('GET', '/general/project');
+    const projects = data.data || [];
+    const sel = document.getElementById('create-project');
+    sel.innerHTML = projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+  } catch(e) {}
+}
+
+const ALLOWED_EXT = ['.3mf','.step','.stp','.obj','.amf','.stl'];
+function validateFile(name) {
+  const lower = name.toLowerCase();
+  return ALLOWED_EXT.some(ext => lower.endsWith(ext));
+}
+
+function setFile(file) {
+  if (!validateFile(file.name)) {
+    document.getElementById('create-error').textContent = `Непідтримуваний формат. Дозволено: ${ALLOWED_EXT.join(', ')}`;
+    return;
+  }
+  document.getElementById('create-error').textContent = '';
+  selectedFile = file;
+  document.getElementById('drop-file-name').textContent = file.name;
+  document.getElementById('drop-zone').className = 'drop-zone has-file';
+  document.getElementById('drop-zone').querySelector('.drop-icon').textContent = '✅';
+  document.getElementById('create-fields').style.display = 'block';
+  document.getElementById('add-btn').disabled = false;
+}
+
+function handleFileSelect(e) { if (e.target.files[0]) setFile(e.target.files[0]); }
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('dragover'); }
+function handleDragLeave(e) { e.currentTarget.classList.remove('dragover'); }
+function handleDrop(e) { e.preventDefault(); e.currentTarget.classList.remove('dragover'); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); }
+function updateDensity(v) { document.getElementById('density-val').textContent = v; }
+
+async function submitCreateJob() {
+  if (!selectedFile) return;
+  const btn = document.getElementById('add-btn');
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    const fd = new FormData();
+    fd.append('file', selectedFile);
+    fd.append('model_file_name', selectedFile.name);
+    fd.append('density', document.getElementById('density-slider').value);
+    fd.append('project_name', document.getElementById('create-project').value || '');
+    fd.append('description', document.getElementById('create-desc').value || '');
+    const colorVal = document.getElementById('create-color').value;
+    const colorArr = colorVal ? JSON.parse(colorVal) : [0,0,0];
+    fd.append('plastic_color', JSON.stringify(colorArr));
+    fd.append('plastic_type', document.getElementById('create-plastic-type').value || '');
+    fd.append('status_name', 'очікує');
+    fd.append('creation_date', Math.floor(Date.now()/1000));
+    fd.append('estimated_end_date', Math.floor(Date.now()/1000));
+    const reqAmt = document.getElementById('create-required-amount').value;
+    if (reqAmt !== '') fd.append('required_amount', parseInt(reqAmt, 10));
+    const newJob = await api('POST', '/printing_job', fd, true);
+    state.jobs.unshift(newJob);
+    renderJobs();
+    closeModal('create-modal');
+    toast('Завдання створено!');
+  } catch(e) {
+    document.getElementById('create-error').textContent = e.message;
+  }
+  btn.disabled = false; btn.textContent = 'Додати';
+}
+
+// ── EDIT JOB MODAL ─────────────────────────────────────────────────────────
+async function openEditModal(id) {
+  const job = state.jobs.find(j => j.id === id);
+  if (!job) return;
+  state.editingJob = job;
+  document.getElementById('edit-modal-title').textContent = `Редагування #${id}`;
+  document.getElementById('edit-error').textContent = '';
+
+  // fill project dropdown
+  try {
+    const data = await api('GET', '/general/project');
+    const projs = data.data || [];
+    const sel = document.getElementById('edit-project');
+    sel.innerHTML = projs.map(p => `<option value="${p.name}" ${p.name===job.project_name?'selected':''}>${p.name}</option>`).join('');
+  } catch(e) {}
+
+  document.getElementById('edit-desc').value = job.description || '';
+
+  if (state.isAdmin) {
+    document.getElementById('edit-admin-fields').style.display = 'block';
+    // status options
+    const statuses = ['awaiting','in process','done','canceled'];
+    const labels = {awaiting:'Очікує',['in process']:'Друкуєтся',done:'Готово',canceled:'Відмінено'};
+    const colors = {awaiting:'var(--velvet)',['in process']:'var(--yellow)',done:'var(--green)',canceled:'var(--red)'};
+    const curStatus = (job.status_name||'').toLowerCase();
+    document.getElementById('status-options').innerHTML = statuses.map(s => `
+      <div class="status-option ${curStatus===s?'active':''}" id="sopt-${s}" onclick="selectStatus('${s}')" style="${curStatus===s?`background:${colors[s]}22;border-color:${colors[s]};`:''}">
+        <span class="status-dot" style="background:${colors[s]};"></span>
+        <span>${labels[s]}</span>
+      </div>`).join('');
+    // deadline
+    if (job.estimated_end_date) {
+      const d = new Date(job.estimated_end_date * 1000);
+      document.getElementById('edit-deadline').value = d.toISOString().split('T')[0];
+    } else {
+      document.getElementById('edit-deadline').value = '';
+    }
+    document.getElementById('edit-required-amount').value = job.required_amount ?? '';
+    document.getElementById('edit-ready-amount').value = job.ready_amount ?? '';
+    document.getElementById('edit-plastic-used').value = job.used_plastic ?? '';
+  } else {
+    document.getElementById('edit-admin-fields').style.display = 'none';
+  }
+  openModal('edit-modal');
+}
+
+function selectStatus(s) {
+  document.querySelectorAll('.status-option').forEach(el => { el.classList.remove('active'); el.style.background=''; el.style.borderColor=''; });
+  const colors = {awaiting:'var(--velvet)',['in process']:'var(--yellow)',done:'var(--green)',canceled:'var(--red)'};
+  const el = document.getElementById('sopt-'+s);
+  if (el) { el.classList.add('active'); el.style.background=colors[s]+'22'; el.style.borderColor=colors[s]; }
+  state._selectedStatus = s;
+}
+
+async function submitEditJob() {
+  if (!state.editingJob) return;
+  try {
+    const body = { id: state.editingJob.id };
+    if (state.isAdmin) {
+      const activeOpt = document.querySelector('.status-option.active');
+      if (activeOpt) {
+        const dt ={"awaiting":'очікує',
+                   'in process':'друкуєтся',
+                   "done":'готово',
+                   "canceled":'відмінено'};
+        const s = activeOpt.id.replace('sopt-','');
+        body.status_name = dt[s];
+      }
+      const dl = document.getElementById('edit-deadline').value;
+      if (dl) body.estimated_end_date = Math.floor(new Date(dl).getTime()/1000);
+      const reqAmt = document.getElementById('edit-required-amount').value;
+      if (reqAmt !== '') body.required_amount = parseInt(reqAmt, 10);
+      const readyAmt = document.getElementById('edit-ready-amount').value;
+      if (readyAmt !== '') body.ready_amount = parseInt(readyAmt, 10);
+      const plasticUsedVal = document.getElementById('edit-plastic-used').value;
+      if (plasticUsedVal !== '') body.used_plastic = parseFloat(plasticUsedVal);
+    }
+    const updated = await api('PATCH', '/printing_job', body);
+    const idx = state.jobs.findIndex(j => j.id === state.editingJob.id);
+    if (idx >= 0) state.jobs[idx] = { ...state.jobs[idx], ...updated };
+    renderJobs();
+    closeModal('edit-modal');
+    toast('Збережено!');
+  } catch(e) {
+    document.getElementById('edit-error').textContent = e.message;
+  }
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────
+function openExportModal() {
+  const today = new Date().toISOString().split('T')[0];
+  const weekAgo = new Date(Date.now()-7*864e5).toISOString().split('T')[0];
+  document.getElementById('export-start').value = weekAgo;
+  document.getElementById('export-end').value = today;
+  openModal('export-modal');
+}
+
+async function doExport() {
+  const startVal = document.getElementById('export-start').value;
+  const endVal   = document.getElementById('export-end').value;
+  if (!startVal || !endVal) { toast('Оберіть дати', 'error'); return; }
+
+  const start = Math.floor(new Date(startVal).getTime() / 1000);
+  const end   = Math.floor(new Date(endVal).getTime()   / 1000) + 86400; // inclusive end day
+
+  const btn = document.querySelector('#export-modal .btn-export');
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Завантаження…';
+
+  try {
+    const data = await api('GET', `/printing_job/csv?start=${start}&end=${end}`);
+    const rows = data.csv_data || [];
+    if (!rows.length) { toast('Немає даних для експорту', 'error'); return; }
+
+    // Escape a single cell value: wrap in quotes if it contains comma, quote, or newline
+    const escapeCell = v => {
+      const s = String(v ?? '');
+      return (s.includes(',') || s.includes('"') || s.includes('\n'))
+        ? '"' + s.replace(/"/g, '""') + '"'
+        : s;
+    };
+
+    const csv = rows.map(row => row.map(escapeCell).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+    a.download = `plasticflow_${startVal}_${endVal}.csv`;
+    a.click();
+    closeModal('export-modal');
+    toast('CSV завантажено!');
+  } catch(e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+// ── STASH ─────────────────────────────────────────────────────────────────
+async function openStashModal() {
+  openModal('stash-modal');
+  await loadPlastics();
+}
+
+async function loadPlastics() {
+  showLoading('stash-tbody', 6);
+  try {
+    const data = await api('GET', '/plastic');
+    state.plastics = data.data || [];
+    renderPlastics();
+  } catch(e) {
+    document.getElementById('stash-tbody').innerHTML = `<tr><td colspan="6" class="empty-state"><p>${e.message}</p></td></tr>`;
+  }
+}
+
+function kgRing(kg) {
+  const num = parseFloat(kg) || 0;
+  const color = num < 0.5 ? '#ef4444' : num < 2 ? '#f59e0b' : '#22c55e';
+  const max = 10; const pct = Math.min(num/max, 1);
+  const r = 16, circ = 2*Math.PI*r;
+  const dash = pct * circ;
+  return `<div class="kg-ring-wrap"><div class="kg-ring">
+    <svg width="44" height="44" viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--border)" stroke-width="4"/>
+      <circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="4"
+        stroke-dasharray="${dash} ${circ}" stroke-linecap="round"/>
+    </svg>
+    <div class="kg-ring-text" style="color:${color}">${num.toFixed(1)}</div>
+  </div></div>`;
+}
+
+function renderPlastics() {
+  const tbody = document.getElementById('stash-tbody');
+  if (!state.plastics.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">📦</div><p>Пластику ще немає</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.plastics.map(p => `<tr>
+    <td class="id-cell">#${p.id}</td>
+    <td><span class="color-dot" style="background:${rgbToCss(p.color)};width:20px;height:20px;"></span></td>
+    <td style="font-size:13px;">${p.vendor||'—'}</td>
+    <td style="font-family:var(--mono);font-size:12px;">${p.type||'—'}</td>
+    <td>${kgRing(p.kg_left)}</td>
+    <td class="actions-cell">
+      <button class="btn-icon edit" onclick="openEditPlastic(${p.id})">✏️</button>
+      <button class="btn-icon delete" onclick="deletePlastic(${p.id})">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+
+async function deletePlastic(id) {
+  if (!confirm('Видалити пластик #'+id+'?')) return;
+  try {
+    await api('DELETE', '/plastic', {id});
+    state.plastics = state.plastics.filter(p => p.id !== id);
+    renderPlastics();
+    toast('Пластик видалено');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ── ADD / EDIT PLASTIC ─────────────────────────────────────────────────────
+async function openAddPlasticModal() {
+  state.editingPlastic = null;
+  document.getElementById('add-plastic-title').textContent = 'Додати пластик';
+  document.getElementById('plastic-r').value = 0;
+  document.getElementById('plastic-g').value = 0;
+  document.getElementById('plastic-b').value = 0;
+  document.getElementById('plastic-kg').value = '1.0';
+  document.getElementById('plastic-error').textContent = '';
+  setColorWheelFromRgb(0, 0, 0);
+  await loadVendorsAndTypes();
+  openModal('add-plastic-modal');
+}
+
+async function openEditPlastic(id) {
+  const p = state.plastics.find(x => x.id === id);
+  if (!p) return;
+  state.editingPlastic = p;
+  document.getElementById('add-plastic-title').textContent = 'Редагувати пластик';
+  document.getElementById('plastic-kg').value = p.kg_left || '1.0';
+  const r = p.color?.[0] || 0, g = p.color?.[1] || 0, b = p.color?.[2] || 0;
+  document.getElementById('plastic-r').value = r;
+  document.getElementById('plastic-g').value = g;
+  document.getElementById('plastic-b').value = b;
+  document.getElementById('plastic-error').textContent = '';
+  setColorWheelFromRgb(r, g, b);
+  await loadVendorsAndTypes(p.vendor, p.type);
+  openModal('add-plastic-modal');
+}
+
+async function loadVendorsAndTypes(selVendor, selType) {
+  try {
+    const [vd, td] = await Promise.all([api('GET','/plastic/vendor'), api('GET','/plastic/type')]);
+    const vendors = vd.data || [];
+    const types = td.data || [];
+    document.getElementById('plastic-vendor').innerHTML = vendors.map(v => `<option value="${v.name}" ${v.name===selVendor?'selected':''}>${v.name}</option>`).join('');
+    document.getElementById('plastic-type').innerHTML = types.map(t => `<option value="${t.name}" ${t.name===selType?'selected':''}>${t.name}</option>`).join('');
+  } catch(e) {}
+}
+
+// ── COLOR WHEEL (add/edit plastic) ────────────────────────────────────────
+function hexToRgb(hex) {
+  const n = hex.replace('#','');
+  return [parseInt(n.slice(0,2),16), parseInt(n.slice(2,4),16), parseInt(n.slice(4,6),16)];
+}
+function rgbToHex(r,g,b) {
+  return '#' + [r,g,b].map(v => Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
+}
+
+function onColorWheelChange(hex) {
+  const [r,g,b] = hexToRgb(hex);
+  document.getElementById('plastic-r').value = r;
+  document.getElementById('plastic-g').value = g;
+  document.getElementById('plastic-b').value = b;
+  document.getElementById('plastic-color-preview').style.background = hex;
+  document.getElementById('plastic-hex-label').textContent = hex.toUpperCase();
+}
+
+function setColorWheelFromRgb(r,g,b) {
+  const hex = rgbToHex(r,g,b);
+  document.getElementById('plastic-colorwheel').value = hex;
+  onColorWheelChange(hex);
+}
+
+function updatePlasticColorPreview() {
+  const r = parseInt(document.getElementById('plastic-r').value)||0;
+  const g = parseInt(document.getElementById('plastic-g').value)||0;
+  const b = parseInt(document.getElementById('plastic-b').value)||0;
+  setColorWheelFromRgb(r,g,b);
+}
+
+async function submitPlastic() {
+  const r = parseInt(document.getElementById('plastic-r').value)||0;
+  const g = parseInt(document.getElementById('plastic-g').value)||0;
+  const b = parseInt(document.getElementById('plastic-b').value)||0;
+  const body = {
+    color: [r,g,b],
+    vendor: document.getElementById('plastic-vendor').value,
+    type: document.getElementById('plastic-type').value,
+    kg_left: parseFloat(document.getElementById('plastic-kg').value)||1.0
+  };
+  try {
+    if (state.editingPlastic) {
+      body.id = state.editingPlastic.id;
+      await api('PATCH', '/plastic', body);
+      toast('Пластик оновлено');
+    } else {
+      await api('POST', '/plastic', body);
+      toast('Пластик додано!');
+    }
+    closeModal('add-plastic-modal');
+    await loadPlastics();
+  } catch(e) {
+    document.getElementById('plastic-error').textContent = e.message;
+  }
+}
+
+// ── MODAL HELPERS ──────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ── SSE — REAL-TIME STATUS NOTIFICATIONS ──────────────────────────────────
+let _sseSource = null;
+let _sseRetryTimer = null;
+let _notifTimer = null;
+let _audioCtx = null;
+
+// Unlock AudioContext on first user interaction (browser policy)
+function ensureAudioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (_audioCtx.state === 'suspended') _audioCtx.resume();
+}
+document.addEventListener('click', ensureAudioCtx, { once: false, passive: true });
+
+// Two-tone chime: high note → lower note
+function playChime() {
+  try {
+    ensureAudioCtx();
+    const ctx = _audioCtx;
+    [[880, 0, 0.12], [660, 0.15, 0.22]].forEach(([freq, start, end]) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+      gain.gain.setValueAtTime(0, ctx.currentTime + start);
+      gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + end);
+      osc.start(ctx.currentTime + start);
+      osc.stop(ctx.currentTime + end);
+    });
+  } catch(e) {}
+}
+
+// In-app banner notification
+function showNotif(title, sub, icon = '🔔') {
+  const banner = document.getElementById('notif-banner');
+  document.getElementById('notif-title').textContent = title;
+  document.getElementById('notif-sub').textContent   = sub;
+  document.getElementById('notif-icon').textContent  = icon;
+
+  // Restart progress bar animation by replacing the element
+  const old = document.getElementById('notif-progress');
+  const fresh = old.cloneNode(false);
+  old.replaceWith(fresh);
+
+  banner.classList.add('show');
+  clearTimeout(_notifTimer);
+  _notifTimer = setTimeout(hideNotif, 5000);
+}
+
+function hideNotif() {
+  document.getElementById('notif-banner').classList.remove('show');
+  clearTimeout(_notifTimer);
+}
+
+// Native browser notification (shown even when tab is in background)
+function requestBrowserNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+function sendBrowserNotif(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification(title, { body, icon: '' });
+  }
+}
+
+// Map Ukrainian status names to icons
+function statusIcon(status) {
+  const s = (status || '').toLowerCase();
+  if (s === 'готово')      return '✅';
+  if (s === 'друкуєтся')   return '🖨️';
+  if (s === 'відмінено')   return '❌';
+  if (s === 'очікує')      return '⏳';
+  return '🔔';
+}
+
+function setSseStatus(state) {
+  const el    = document.getElementById('sse-status');
+  const label = document.getElementById('sse-label');
+  el.className = state; // 'connected' | 'error' | ''
+  const map = { connected: 'Live', error: 'Offline', '': 'SSE' };
+  label.textContent = map[state] || 'SSE';
+}
+
+function startSSE() {
+  if (_sseSource) { _sseSource.close(); _sseSource = null; }
+  clearTimeout(_sseRetryTimer);
+
+  const url = `${API}/events?token=${encodeURIComponent(state.token)}`;
+  const src = new EventSource(url);
+  _sseSource = src;
+
+  src.onopen = () => setSseStatus('connected');
+
+  src.onmessage = (e) => {
+    let payload;
+    try { payload = JSON.parse(e.data); } catch { return; }
+
+    const { job_id, new_status } = payload;
+    if (!job_id || !new_status) return; // ignore pings / malformed
+
+    const statusInfo = getStatus(new_status);
+    const icon       = statusIcon(new_status);
+    const title      = `Завдання #${job_id}`;
+    const sub        = `Статус змінено → ${statusInfo.label}`;
+
+    playChime();
+    showNotif(title, sub, icon);
+    sendBrowserNotif(title, sub);
+
+    // Refresh the table to reflect the new status live
+    loadJobs();
+  };
+
+  src.onerror = () => {
+    setSseStatus('error');
+    src.close();
+    _sseSource = null;
+    // Exponential back-off: retry in 10s
+    _sseRetryTimer = setTimeout(startSSE, 10000);
+  };
+}
+
+function stopSSE() {
+  if (_sseSource) { _sseSource.close(); _sseSource = null; }
+  clearTimeout(_sseRetryTimer);
+  setSseStatus('');
+}
+
+// ── AUTO LOGIN ─────────────────────────────────────────────────────────────
+(async function autoLogin() {
+  const token = getCookie('token');
+  const phone = getCookie('phone');
+  const username = getCookie('username');
+  const isAdmin = getCookie('isAdmin') === '1';
+  if (token && phone) {
+    state.token = token; state.phone = phone;
+    state.username = username || phone; state.isAdmin = isAdmin;
+    await initApp();
+  }
+})();
+</script>
+</body>
+</html>
