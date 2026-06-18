@@ -38,7 +38,7 @@ class DataStreamer:
     async def form_responce(self, auth_token: str):
         payload = self.jwt_manager.decode(auth_token)
         queue = asyncio.Queue()
-        self.connected_clients.setdefault(self.admin_phone, []).append(queue)
+        self.connected_clients.setdefault(payload["phone"], []).append(queue)
 
         async def stream():
             async for chunk in self.event_stream(payload["phone"], queue):
@@ -54,5 +54,7 @@ class DataStreamer:
 
     async def notify_job_owner(self, job_id: int, new_status: str, issuer_phone: str):
         queues = self.connected_clients.get(issuer_phone, [])
+        if not queues:
+            print(f"no user connected with given queue, {issuer_phone}")
         for queue in queues:
             await queue.put({"job_id": job_id, "new_status": new_status})
