@@ -6,20 +6,20 @@ DB_NAME = "print_monitor"
 
 
 DB_CONFIG_DEFAULT = {
-    "host": "",
+    "host": "localhost",
     "port": 5432,
-    "dbname": "",
-    "user": "",
-    "password": "",
+    "dbname": "postgres",
+    "user": "postgres",
+    "password": "renek",
 }
 
 
 DB_CONFIG_PRINT = {
-    "host": "",
+    "host": "localhost",
     "port": 5432,
-    "dbname": "",
-    "user": "",
-    "password": "",
+    "dbname": "print_monitor",
+    "user": "postgres",
+    "password": "renek",
 }
 
 

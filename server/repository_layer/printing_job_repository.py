@@ -92,15 +92,18 @@ class PrintingJobRepository:
         db_result = await self.db_client.select_all_printing_jobs(start_timestamp, end_timestamp)
         converted = await self.__printing_tables2models(db_result)
         data = [
-            ["Файл", "Проєкт", "Дедлайн", "Статус", "Телефон замовника", "Замовлена кількість", "Надрукована кількість", "Тип пластику", "Використано~"],
+            ["Файл", "Проєкт", "Дедлайн", "Статус", "Телефон замовника","Ім'я замовника", "Замовлена кількість", "Надрукована кількість", "Тип пластику", "Використано~"],
         ]
         for job in converted:
+            if job.project_name.lower() == "інше":
+                continue
             data.append([
                 job.model_file_name,
                 job.project_name,
                 datetime.fromtimestamp(job.estimated_end_date).strftime("%Y-%m-%d"),
                 job.status_name,
                 job.issuer_phone,
+                job.issuer_name,
                 str(job.required_amount),
                 str(job.ready_amount),
                 job.plastic.type,
@@ -157,7 +160,8 @@ class PrintingJobRepository:
                                          required_amount=job.required_amount,
                                          ready_amount=job.ready_amount,
                                          status_name=status.name,
-                                         used_plastic=job.used_plastic)
+                                         used_plastic=job.used_plastic,
+                                         issuer_name=issuer.name)
             output.append(job_model)
         return output
 

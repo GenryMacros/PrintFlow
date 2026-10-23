@@ -34,7 +34,10 @@ from server.verification_layer.user_verification import UserVerificationLayer
 from server.verification_layer.verification_layer import JWTInvalid, NoAccess
 
 
-os.environ["FILE_SAVE_PATH"] = "/Users/synkovskyi/Projects/PrinterMonitoring/downloads"
+ROOT_DIR = Path(__file__).parent.parent.parent
+a = 0
+
+os.environ["FILE_SAVE_PATH"] = os.path.join(ROOT_DIR, "downloads")
 
 
 app = FastAPI()
@@ -59,6 +62,7 @@ ALLOWED = [
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
+'''
 @app.middleware("http")
 async def local_network_only(request: Request, call_next):
     client_ip = request.client.host
@@ -71,13 +75,23 @@ async def local_network_only(request: Request, call_next):
         )
 
     return await call_next(request)
+'''
 
+app.middleware("https")
+async def strip_domain_prefix(request: Request, call_next):
+    prefix = "/example.com.us"
+
+    if request.url.path.startswith(prefix):
+        request.scope["path"] = request.scope["path"][len(prefix):]
+        request.scope["raw_path"] = request.scope["path"].encode("utf-8")
+
+    return await call_next(request)
 
 @app.get("/", response_class=HTMLResponse)
 async def root():
-    api_url = f"http://{get_ip()}:{port}"
+    api_url = f"https://pf.usc.com.ua"
 
-    with open(html_page_path) as f:
+    with open(html_page_path, encoding='utf-8') as f:
         html = f.read()
 
     html = html.replace("__API_URL__", api_url)
@@ -418,6 +432,6 @@ if __name__ == "__main__":
     secret_key = SecretKeyGenerator(length=32)
     # SECRETS_CACHE_FILE
     os.environ["JWT_SECRET_KEY"] = secret_key.generate_secret_key()
-    print(f"Starting print service API...")
-    print(datetime.fromtimestamp(1780696774))
+    print(f"Starting print service API at {get_ip()}:{port}...")
+
     uvicorn.run(app, host="0.0.0.0", port=port)

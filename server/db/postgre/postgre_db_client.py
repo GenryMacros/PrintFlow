@@ -206,7 +206,7 @@ class PostgresDbClient(DbClient):
             ),
             fetchone=True
         )
-
+        # UPDATE printing_job SET plastic_id=1 WHERE id in (17,18,19,20,21,22,23,24,25,36,47);
         return Color(**row)
 
     async def delete_color(self, color: Color) -> Color:

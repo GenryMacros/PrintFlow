@@ -21,6 +21,7 @@ class PrintingJobModel(BaseModel):
     required_amount: int = 1
     ready_amount: int = 0
     used_plastic: float = 0
+    issuer_name: str = None
 
 
 class PrintingJobPatchModel(BaseModel):

@@ -73,6 +73,7 @@ class PlasticRepository:
                                              type=plastic_type.name,
                                              kg_left=pl.kg_left)
             output.append(new_plastic_model)
+        output = sorted(output, key=lambda x: x.id)
         return output
 
     async def vendors(self) -> List[VendorModel]:

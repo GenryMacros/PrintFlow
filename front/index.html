@@ -242,6 +242,29 @@
   .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
   .loading-row td { text-align: center; padding: 40px; }
 
+  /* ── TABS + REPORT ── */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab-btn { background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--text2); font-family: var(--font); font-size: 14px; font-weight: 600; padding: 10px 16px; cursor: pointer; margin-bottom: -1px; transition: all 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .report-filters { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .report-filters .rf-group { display: flex; flex-direction: column; gap: 4px; }
+  .report-filters .field-label { margin-bottom: 0; }
+  .report-filters .input-field { height: 34px; padding: 5px 10px; font-size: 13px; width: auto; min-width: 140px; }
+  .status-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .status-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface2); color: var(--text3); font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .status-chip .status-dot { opacity: 0.4; }
+  .status-chip.active { color: var(--text); border-color: var(--accent); }
+  .status-chip.active .status-dot { opacity: 1; }
+  .report-summary { font-size: 13px; color: var(--text2); margin-bottom: 10px; font-family: var(--mono); }
+  .report-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .report-scroll { overflow: auto; max-height: 70vh; }
+  .report-table { width: 100%; border-collapse: collapse; }
+  .report-table th { position: sticky; top: 0; z-index: 1; padding: 10px 14px; text-align: left; font-size: 11px; color: var(--text3); font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .report-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; white-space: nowrap; }
+  .report-table tr:last-child td { border-bottom: none; }
+  .report-table tr:hover td { background: rgba(255,255,255,0.02); }
+
   /* ── ANIMATIONS ── */
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
@@ -445,6 +468,12 @@
   </div>
 
   <div class="main-content">
+    <div class="tabs" id="main-tabs" style="display:none">
+      <button class="tab-btn active" id="tab-btn-jobs" onclick="switchTab('jobs')">📋 Завдання</button>
+      <button class="tab-btn" id="tab-btn-report" onclick="switchTab('report')" style="display:none">📊 Звіт</button>
+    </div>
+
+    <div id="tab-jobs">
     <div class="page-title" id="page-title">Мої завдання</div>
     <div class="action-bar">
       <button class="btn-action btn-create" onclick="openCreateModal()">＋ Створити</button>
@@ -490,6 +519,42 @@
         <button class="page-btn" id="prev-btn" onclick="changePage(-1)" disabled>‹</button>
         <div id="page-btns"></div>
         <button class="page-btn" id="next-btn" onclick="changePage(1)" disabled>›</button>
+      </div>
+    </div>
+    </div><!-- /#tab-jobs -->
+
+    <!-- ══ REPORT TAB (admin only) ══ -->
+    <div id="tab-report" style="display:none">
+      <div class="page-title">Звіт</div>
+      <div class="report-filters">
+        <div class="rf-group">
+          <div class="field-label">Дата початку</div>
+          <input type="date" class="input-field" id="report-start" onchange="loadReport()">
+        </div>
+        <div class="rf-group">
+          <div class="field-label">Дата кінця</div>
+          <input type="date" class="input-field" id="report-end" onchange="loadReport()">
+        </div>
+        <div class="rf-group">
+          <div class="field-label">Проєкт</div>
+          <select class="input-field" id="report-project" onchange="onReportProjectChange()">
+            <option value="">Всі проєкти</option>
+          </select>
+        </div>
+        <div class="rf-group">
+          <div class="field-label">Статус</div>
+          <div class="status-chips" id="report-status-chips"></div>
+        </div>
+        <button class="btn-action btn-export" style="height:34px;" onclick="resetReportFilters()">↺ Скинути</button>
+      </div>
+      <div class="report-summary" id="report-summary"></div>
+      <div class="report-table-wrap">
+        <div class="report-scroll">
+          <table class="report-table">
+            <thead id="report-thead"></thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -841,6 +906,7 @@ function logout() {
   hideNotif();
   ['token','phone','username','isAdmin'].forEach(delCookie);
   state = { token:'',phone:'',username:'',isAdmin:false,jobs:[],currentPage:1,totalJobs:0,totalPages:1,statusFilter:'',plastics:[],vendors:[],plasticTypes:[],projects:[],colors:[],editingJob:null,editingPlastic:null,selectedColor:null,projectColors:{} };
+  resetReportState();
   document.getElementById('app-screen').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('login-phone').value='';
@@ -860,13 +926,18 @@ async function initApp() {
     document.getElementById('stash-btn').style.display='';
     document.getElementById('page-title').textContent = 'Всі завдання';
     document.getElementById('th-issuer').style.display='';
+    document.getElementById('main-tabs').style.display='flex';
+    document.getElementById('tab-btn-report').style.display='';
   } else {
     document.getElementById('admin-tag').style.display='none';
     document.getElementById('export-btn').style.display='none';
     document.getElementById('stash-btn').style.display='none';
     document.getElementById('page-title').textContent = 'Мої завдання';
     document.getElementById('th-issuer').style.display='none';
+    document.getElementById('main-tabs').style.display='none';
+    document.getElementById('tab-btn-report').style.display='none';
   }
+  switchTab('jobs');
   await loadJobs();
   requestBrowserNotifPermission();
   startSSE();
@@ -1257,6 +1328,168 @@ async function doExport() {
     btn.disabled = false;
     btn.textContent = origText;
   }
+}
+
+// ── REPORT (admin only) ───────────────────────────────────────────────────
+const REPORT_STATUSES = [
+  { key: 'awaiting',   label: 'Очікує' },
+  { key: 'in process', label: 'Друкуєтся' },
+  { key: 'done',       label: 'Готово' },
+  { key: 'canceled',   label: 'Відмінено' },
+];
+let report = { header: [], rows: [], projectCol: -1, statusCol: -1, statuses: new Set(REPORT_STATUSES.map(s => s.label)), loaded: false, reqId: 0 };
+
+function resetReportState() {
+  report = { header: [], rows: [], projectCol: -1, statusCol: -1, statuses: new Set(REPORT_STATUSES.map(s => s.label)), loaded: false, reqId: 0 };
+  switchTab('jobs');
+}
+
+function escHtml(v) {
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchTab(name) {
+  // Report is admin-only: never allow it for non-admins
+  if (name === 'report' && !state.isAdmin) name = 'jobs';
+  document.getElementById('tab-jobs').style.display   = name === 'jobs'   ? '' : 'none';
+  document.getElementById('tab-report').style.display = name === 'report' ? '' : 'none';
+  document.getElementById('tab-btn-jobs').classList.toggle('active', name === 'jobs');
+  document.getElementById('tab-btn-report').classList.toggle('active', name === 'report');
+  if (name === 'report') {
+    if (!report.loaded) initReportFilters();
+    loadReport();
+  }
+}
+
+function initReportFilters() {
+  const today = new Date().toISOString().split('T')[0];
+  const weekAgo = new Date(Date.now() - 7*864e5).toISOString().split('T')[0];
+  document.getElementById('report-start').value = weekAgo;
+  document.getElementById('report-end').value = today;
+  document.getElementById('report-project').value = '';
+  report.statuses = new Set(REPORT_STATUSES.map(s => s.label));
+  renderStatusChips();
+  loadReportProjects();
+}
+
+function resetReportFilters() {
+  initReportFilters();
+  loadReport();
+}
+
+function renderStatusChips() {
+  document.getElementById('report-status-chips').innerHTML = REPORT_STATUSES.map(s => {
+    const info = getStatus(s.key);
+    const active = report.statuses.has(s.label);
+    return `<button type="button" class="status-chip ${active ? 'active' : ''}" onclick="toggleReportStatus('${s.label}')">
+      <span class="status-dot" style="background:${info.color};"></span>${s.label}</button>`;
+  }).join('');
+}
+
+function toggleReportStatus(label) {
+  if (report.statuses.has(label)) report.statuses.delete(label); else report.statuses.add(label);
+  renderStatusChips();
+  renderReport();
+}
+
+async function loadReportProjects() {
+  try {
+    const data = await api('GET', '/general/project');
+    const names = (data.data || []).map(p => p.name);
+    fillReportProjects(names);
+  } catch(e) { /* falls back to projects found in the report data */ }
+}
+
+function fillReportProjects(extraNames = []) {
+  const sel = document.getElementById('report-project');
+  const current = sel.value;
+  const names = new Set(extraNames);
+  if (report.projectCol >= 0) report.rows.forEach(r => { if (r[report.projectCol]) names.add(String(r[report.projectCol])); });
+  Array.from(sel.options).forEach(o => { if (o.value) names.add(o.value); });
+  sel.innerHTML = '<option value="">Всі проєкти</option>' +
+    [...names].sort((a,b) => a.localeCompare(b, 'uk')).map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
+  sel.value = names.has(current) ? current : '';
+}
+
+function onReportProjectChange() { renderReport(); }
+
+function findCol(header, patterns) {
+  return header.findIndex(h => patterns.some(p => String(h).toLowerCase().includes(p)));
+}
+
+async function loadReport() {
+  if (!state.isAdmin) return;
+  const startVal = document.getElementById('report-start').value;
+  const endVal   = document.getElementById('report-end').value;
+  if (!startVal || !endVal) return;
+  if (startVal > endVal) { toast('Дата початку пізніше за дату кінця', 'error'); return; }
+
+  // Same conversion as in doExport()
+  const start = Math.floor(new Date(startVal).getTime() / 1000);
+  const end   = Math.floor(new Date(endVal).getTime()   / 1000) + 86400; // inclusive end day
+
+  const myReq = ++report.reqId; // ignore out-of-order responses
+  document.getElementById('report-summary').textContent = '';
+  document.getElementById('report-thead').innerHTML = '';
+  document.getElementById('report-tbody').innerHTML = `<tr><td style="text-align:center;padding:40px;"><div class="spinner"></div></td></tr>`;
+
+  try {
+    const data = await api('GET', `/printing_job/csv?start=${start}&end=${end}`);
+    if (myReq !== report.reqId) return;
+    const csv = data.csv_data || [];
+    report.header = csv.length ? csv[0].map(h => String(h ?? '')) : [];
+    report.rows = csv.slice(1);
+    report.projectCol = findCol(report.header, ['project', 'проєкт', 'проект']);
+    report.statusCol  = findCol(report.header, ['status', 'статус']);
+    report.loaded = true;
+    fillReportProjects();
+    renderReport();
+  } catch(e) {
+    if (myReq !== report.reqId) return;
+    document.getElementById('report-tbody').innerHTML =
+      `<tr><td><div class="empty-state"><div class="icon">⚠️</div><p>${escHtml(e.message)}</p></div></td></tr>`;
+  }
+}
+
+function renderReport() {
+  const thead = document.getElementById('report-thead');
+  const tbody = document.getElementById('report-tbody');
+  const project = document.getElementById('report-project').value;
+
+  const filtered = report.rows.filter(r => {
+    if (project && report.projectCol >= 0 && String(r[report.projectCol] ?? '') !== project) return false;
+    if (report.statusCol >= 0) {
+      const label = getStatus(String(r[report.statusCol] ?? '')).label;
+      if (!report.statuses.has(label)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('report-summary').textContent =
+    report.rows.length ? `Показано ${filtered.length} з ${report.rows.length}` : '';
+
+  if (!report.header.length) {
+    thead.innerHTML = '';
+    tbody.innerHTML = `<tr><td><div class="empty-state"><div class="icon">📊</div><p>Немає даних за обраний період</p></div></td></tr>`;
+    return;
+  }
+  thead.innerHTML = `<tr>${report.header.map(h => `<th>${escHtml(h)}</th>`).join('')}</tr>`;
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="${report.header.length}"><div class="empty-state"><div class="icon">🔍</div><p>Нічого не знайдено за фільтрами</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(r => `<tr>${report.header.map((_, i) => {
+    const v = r[i] ?? '';
+    if (i === report.projectCol && v !== '') {
+      const c = getProjectColor(String(v));
+      return `<td><span class="project-badge" style="background:${c}22;color:${c};">${escHtml(v)}</span></td>`;
+    }
+    if (i === report.statusCol && v !== '') {
+      const s = getStatus(String(v));
+      return `<td><div class="status-cell"><span class="status-dot" style="background:${s.color};"></span><span class="status-label">${escHtml(s.label)}</span></div></td>`;
+    }
+    return `<td>${escHtml(v)}</td>`;
+  }).join('')}</tr>`).join('');
 }
 
 // ── STASH ─────────────────────────────────────────────────────────────────

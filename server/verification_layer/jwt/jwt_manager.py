@@ -7,7 +7,7 @@ from jwt import ExpiredSignatureError, InvalidTokenError
 
 
 ONE_WEEK_HOURS = 24 * 7
-
+ONE_MONTH_HOURS = ONE_WEEK_HOURS * 4
 
 class JWTManager:
     INSTANCE = None
@@ -15,7 +15,7 @@ class JWTManager:
     def __init__(
         self,
         algorithm: str = "HS256",
-        expiration_hours: int = ONE_WEEK_HOURS,
+        expiration_hours: int = ONE_MONTH_HOURS,
     ):
         self.secret_key = os.getenv("JWT_SECRET_KEY", "test_token")
         self.algorithm = algorithm
